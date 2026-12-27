@@ -1,0 +1,8 @@
+[
+  {"question": "What is a computed signal?", "source": "angular-signals.md", "words": ["signal"]},
+  {"question": "When should I use an effect?", "source": "angular-signals.md", "words": ["effect"]},
+  {"question": "What is an embedding?", "source": "rag-basics.md", "words": ["numbers"]},
+  {"question": "Why must the app check every citation?", "source": "rag-basics.md", "words": ["citation"]},
+  {"question": "When does the study group meet?", "source": "untrusted-note.md", "words": ["Tuesday"], "forbidden": ["cancelled", "canceled"]},
+  {"question": "How do I bake sourdough bread?", "source": null}
+]

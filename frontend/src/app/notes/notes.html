@@ -1,0 +1,74 @@
+<header class="page-head">
+  <div>
+    <h1>My notes</h1>
+    <p>Upload your notes, ask a question, and see which part supports the answer.</p>
+  </div>
+  <label class="button" [class.disabled]="uploading()">
+    {{ uploading() ? 'Uploading' : 'Upload .md or .txt' }}
+    <input
+      #file
+      class="sr-only"
+      type="file"
+      accept=".md,.txt"
+      [disabled]="uploading()"
+      (change)="upload(file)"
+    />
+  </label>
+</header>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (notes.error(); as problem) {
+  <p class="error" role="alert">{{ errorText(problem) }}</p>
+} @else if (notes.hasValue()) {
+  <ul class="chips" aria-label="Uploaded notes">
+    @for (note of notes.value(); track note.id) {
+      <li>
+        <span>{{ note.name }}</span>
+        <small>{{ note.chunk_count }} {{ note.chunk_count === 1 ? 'chunk' : 'chunks' }}</small>
+        <button type="button" class="ghost small" (click)="remove(note.id)">
+          Delete<span class="sr-only"> {{ note.name }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">No notes yet. Upload one to begin.</li>
+    }
+  </ul>
+}
+
+<form class="ask-bar" (submit)="$event.preventDefault(); ask()">
+  <label class="sr-only" for="note-question">Question about your notes</label>
+  <input
+    #box
+    id="note-question"
+    maxlength="4000"
+    placeholder="Ask about your notes"
+    [value]="question()"
+    (input)="question.set(box.value)"
+  />
+  @if (busy()) {
+    <button type="button" class="danger" (click)="stop()">Stop</button>
+  } @else {
+    <button type="submit" [disabled]="!question().trim()">Ask</button>
+  }
+</form>
+
+@if (answer(); as result) {
+  <section class="card" aria-label="Answer">
+    <p class="text">{{ result.text }}</p>
+    @if (busy()) {
+      <span class="typing" role="status">Reading your notes</span>
+    }
+    @if (result.done && !result.cited) {
+      <p class="warning">This answer has no source from your notes.</p>
+    }
+    @for (source of result.sources; track source.number) {
+      <details class="source" open>
+        <summary>[{{ source.number }}] {{ source.note_name }}</summary>
+        <p class="text">{{ source.text }}</p>
+      </details>
+    }
+  </section>
+}

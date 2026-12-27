@@ -1,0 +1,58 @@
+<header class="page-head">
+  <div>
+    <h1>Chat</h1>
+    <p>Ask a study question and watch the answer arrive.</p>
+  </div>
+  @if (store.messages().length) {
+    <button type="button" class="ghost" (click)="store.clear()">New chat</button>
+  }
+</header>
+
+<section class="messages" aria-label="Conversation">
+  @for (message of store.messages(); track message.id) {
+    <article class="message" [class.user]="message.role === 'user'">
+      <strong>{{ message.role === 'user' ? 'You' : 'StackMentor' }}</strong>
+      <p class="text">{{ message.content }}</p>
+      @switch (message.state) {
+        @case ('streaming') {
+          <span class="typing" role="status">Writing</span>
+        }
+        @case ('stopped') {
+          <small>You stopped this answer.</small>
+        }
+        @case ('failed') {
+          <p class="error" role="alert">{{ message.error }}</p>
+        }
+      }
+    </article>
+  } @empty {
+    <div class="examples">
+      @for (example of examples; track example) {
+        <button type="button" class="ghost" (click)="send(example)">{{ example }}</button>
+      }
+    </div>
+  }
+</section>
+
+<form class="ask-bar" (submit)="$event.preventDefault(); send()">
+  <label class="sr-only" for="chat-text">Your question</label>
+  <textarea
+    #box
+    id="chat-text"
+    rows="2"
+    maxlength="4000"
+    placeholder="Type your question"
+    [value]="text()"
+    (input)="text.set(box.value)"
+    (keydown.enter)="onEnter($event)"
+    (keydown.shift.enter)="onEnter($event)"
+  ></textarea>
+  @if (store.busy()) {
+    <button type="button" class="danger" (click)="store.stop()">Stop</button>
+  } @else {
+    @if (store.canRetry()) {
+      <button type="button" class="ghost" (click)="store.retry()">Try again</button>
+    }
+    <button type="submit" [disabled]="!text().trim()">Send</button>
+  }
+</form>

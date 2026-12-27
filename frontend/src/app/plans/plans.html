@@ -1,0 +1,76 @@
+<header class="page-head">
+  <div>
+    <h1>Study plans</h1>
+    <p>Describe a goal. The model writes a plan, and our server checks it before saving.</p>
+  </div>
+</header>
+
+<form class="plan-form card" (submit)="$event.preventDefault(); create()">
+  <label class="wide">
+    What do you want to learn?
+    <input [formField]="planForm.goal" placeholder="For example: build a small API with FastAPI" />
+  </label>
+  <label>
+    Days (1 to 14)
+    <input type="number" [formField]="planForm.days" />
+  </label>
+  <label>
+    Minutes per day (15 to 240)
+    <input type="number" [formField]="planForm.minutes_per_day" />
+  </label>
+  <button type="submit" [disabled]="creating() || planForm().invalid()">
+    {{ creating() ? 'Creating' : 'Create plan' }}
+  </button>
+</form>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (plans.error(); as problem) {
+  <p class="error" role="alert">{{ errorText(problem) }}</p>
+}
+
+@if (plan(); as current) {
+  <div class="chips" aria-label="Your plans">
+    @for (item of plans.value(); track item.id) {
+      <button
+        type="button"
+        class="ghost small"
+        [attr.aria-pressed]="item.id === current.id"
+        (click)="chosenId.set(item.id)"
+      >
+        {{ item.goal }}
+      </button>
+    }
+  </div>
+
+  <div class="columns">
+    <section class="card" aria-label="Study plan">
+      <h2>{{ current.title }}</h2>
+      <p>{{ current.goal }}</p>
+      <progress [value]="finished()" [max]="current.tasks.length" aria-label="Progress"></progress>
+      <small>{{ finished() }} of {{ current.tasks.length }} tasks done</small>
+      <ul class="tasks">
+        @for (task of current.tasks; track task.id) {
+          <li>
+            <label>
+              <input
+                #check
+                type="checkbox"
+                [checked]="task.done"
+                (change)="mark(task, check.checked)"
+              />
+              <span [class.done]="task.done">Day {{ task.day }}: {{ task.title }}</span>
+            </label>
+            <small>{{ task.minutes }} min</small>
+          </li>
+        }
+      </ul>
+      <button type="button" class="ghost small" (click)="remove(current.id)">Delete plan</button>
+    </section>
+
+    <app-agent-panel class="card" [planId]="current.id" (planChanged)="plans.reload()" />
+  </div>
+} @else if (plans.hasValue()) {
+  <p class="empty">No plans yet. Create the first one above.</p>
+}
