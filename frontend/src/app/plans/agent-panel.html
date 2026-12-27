@@ -1,0 +1,59 @@
+<h2>Study agent</h2>
+<p>The agent can read this plan and your notes. It can only suggest tasks. You decide.</p>
+
+<form class="ask-bar" (submit)="$event.preventDefault(); run()">
+  <label class="sr-only" for="agent-request">What should the agent improve?</label>
+  <input
+    #box
+    id="agent-request"
+    maxlength="4000"
+    placeholder="For example: add practice for signals"
+    [value]="request()"
+    (input)="request.set(box.value)"
+  />
+  @if (busy()) {
+    <button type="button" class="danger" (click)="stop()">Stop</button>
+  } @else {
+    <button type="submit" [disabled]="!request().trim()">Run agent</button>
+  }
+</form>
+
+@if (steps().length) {
+  <ol class="steps" aria-label="Agent steps">
+    @for (step of steps(); track $index) {
+      <li [class.bad]="!step.ok">{{ step.label }}{{ step.ok ? '' : ' (not accepted)' }}</li>
+    }
+  </ol>
+}
+@if (busy()) {
+  <span class="typing" role="status">Working</span>
+}
+@if (summary()) {
+  <p class="text">{{ summary() }}</p>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (proposals.hasValue()) {
+  @for (proposal of proposals.value(); track proposal.id) {
+    <article class="proposal">
+      <strong>Waiting for your approval</strong>
+      <p>Day {{ proposal.day }}: {{ proposal.title }} ({{ proposal.minutes }} min)</p>
+      <small>{{ proposal.reason }}</small>
+      <div class="actions">
+        <button type="button" [disabled]="deciding()" (click)="decide(proposal.id, 'approve')">
+          Approve
+        </button>
+        <button
+          type="button"
+          class="ghost"
+          [disabled]="deciding()"
+          (click)="decide(proposal.id, 'reject')"
+        >
+          Reject
+        </button>
+      </div>
+    </article>
+  }
+}

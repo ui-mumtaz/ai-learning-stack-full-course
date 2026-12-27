@@ -1,0 +1,34 @@
+<header class="top">
+  <a class="brand" routerLink="/">Stack<span>Mentor</span></a>
+  <nav aria-label="Main">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Chat</a
+    >
+    <a routerLink="/plans" routerLinkActive="active" ariaCurrentWhenActive="page">Study plans</a>
+    <a routerLink="/notes" routerLinkActive="active" ariaCurrentWhenActive="page">My notes</a>
+  </nav>
+  @if (health.hasValue()) {
+    <span class="badge" [class.mock]="health.value().ai_provider === 'mock'">
+      AI: {{ health.value().ai_provider }}
+    </span>
+  } @else if (health.error()) {
+    <span class="badge offline">Server offline</span>
+  }
+</header>
+
+@if (isDemo) {
+  <p class="demo-note">
+    Online demo: there is no server and no AI model here. Fixed rules in your browser write the
+    answers, and your data disappears when you reload the page.
+  </p>
+}
+
+<main>
+  <router-outlet />
+</main>
+
+<footer>AI Learning Stack. AI can make mistakes, so check important answers.</footer>
