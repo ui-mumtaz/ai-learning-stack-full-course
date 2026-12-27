@@ -29,7 +29,7 @@ The app starts with the **mock** provider. Its answers are fixed rules and are m
 
 ## Use a real model
 
-1. Copy `.env.example` to `.env`.
+1. Copy `.env.example` to `.env`. Write your key only in `.env`, because `.env.example` is public.
 2. Set `AI_PROVIDER=openai` and `EMBEDDING_PROVIDER=openai`, and add your own `OPENAI_API_KEY`.
 3. Run `docker compose up` again, and upload your notes again.
 
@@ -65,8 +65,10 @@ You need Python 3.11 or newer, and Node.js 22.22.3, 24.15 or 26. Stop the `api` 
 |---|---|
 | App with the mock provider, database, Docker | Run and tested |
 | OpenAI and Claude adapters | Tested with the real SDKs and a fake server |
-| Live OpenAI answers | **Not yet run** |
+| Live OpenAI (`gpt-6-luna`, `text-embedding-3-small`) | Run on 27 December 2026: chat, study plan, agent, and 6 of 6 evaluation questions |
 | Live Claude answers | **Not yet run** |
+
+A small evaluation shows that the parts work together. It does not prove that every answer is right.
 
 ## Before you use this in production
 
