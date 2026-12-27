@@ -57,6 +57,7 @@ You need Python 3.11 or newer, and Node.js 22.22.3, 24.15 or 26. Stop the `api` 
 |---|---|
 | Backend tests | `python -m pytest` in `backend/` |
 | Answers from notes | `python -m evals.run` in `backend/` |
+| Token counts (needs an OpenAI key) | `python -m demos.tokens` in `backend/` |
 | Frontend tests | `npx ng test --watch=false` in `frontend/` |
 
 ## What was really tested
